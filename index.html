@@ -1,0 +1,980 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>DARK 1RM Calculadora</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#f4f4f6; --surface:#ffffff; --surface2:#ececef; --ink:#101013; --muted:#5b5b64;
+    --line:#d9d9de; --red:#b30d24; --red-bright:#d3122e; --red-soft:#fbe9ec;
+    --ok:#0e7a3d; --warn:#9a6200; --warn-bg:#fdf3e0; --ok-bg:#e6f4ec;
+    --shadow:0 10px 30px rgba(10,10,20,.08);
+    --radius:16px;
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      --bg:#0b0b0d; --surface:#151518; --surface2:#1e1e22; --ink:#f4f4f6; --muted:#a7a7b0;
+      --line:#2b2b31; --red:#e0233c; --red-bright:#ff3350; --red-soft:#2a1218;
+      --ok:#3ecf7a; --warn:#ffb84d; --warn-bg:#2a2113; --ok-bg:#12271a;
+      --shadow:0 10px 30px rgba(0,0,0,.45);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0; background:var(--bg); color:var(--ink);
+    font-family:"Barlow",system-ui,-apple-system,sans-serif; font-size:16px; line-height:1.55;
+    padding-bottom:max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px));
+  }
+  button,[role="button"],select,summary,input:not([type="checkbox"],[type="radio"]){min-height:2.25rem}
+  h1,h2,h3,.cond{font-family:"Barlow Condensed","Barlow",sans-serif; text-transform:uppercase; letter-spacing:.02em; line-height:1.05; margin:0}
+  a{color:var(--red)}
+  .wrap{max-width:1080px; margin:0 auto; padding:0 16px 64px}
+
+  /* ---------- Hero ---------- */
+  .hero{
+    background:#0b0b0d; color:#f5f5f7; margin:0 -16px; padding:34px 16px 30px;
+    border-bottom:6px solid var(--red-bright);
+  }
+  .hero-inner{max-width:1080px; margin:0 auto}
+  .brandline{display:flex; align-items:center; gap:10px; font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.28em; font-size:.85rem; color:#ff5c72; text-transform:uppercase}
+  .brandline::before{content:""; width:34px; height:4px; background:var(--red-bright)}
+  .hero h1{font-size:clamp(3rem,11vw,5.6rem); font-weight:700; margin-top:10px}
+  .hero h1 span{color:var(--red-bright)}
+  .hero p.lead{max-width:640px; font-size:1.08rem; color:#cfcfd6; margin:12px 0 0}
+  .hero p.lead strong{color:#fff}
+  .hero-stats{display:flex; flex-wrap:wrap; gap:10px; margin-top:22px}
+  .hstat{background:#17171b; border:1px solid #2b2b31; border-radius:12px; padding:10px 14px; min-width:130px}
+  .hstat b{display:block; font-family:"Barlow Condensed",sans-serif; font-size:1.5rem; color:#fff}
+  .hstat small{color:#a7a7b0; font-size:.8rem; text-transform:uppercase; letter-spacing:.08em}
+
+  /* ---------- Nav ---------- */
+  nav.chips{
+    position:sticky; top:0; z-index:20; background:var(--bg);
+    display:flex; flex-wrap:wrap; gap:8px; padding:14px 0 10px;
+  }
+  nav.chips a{
+    text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--line);
+    border-radius:999px; padding:9px 15px; font-weight:600; font-size:.92rem; min-height:36px; display:inline-flex; align-items:center;
+  }
+  nav.chips a.hot{background:var(--red); border-color:var(--red); color:#fff}
+
+  section{margin-top:44px; scroll-margin-top:76px}
+  .sec-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:6px}
+  .sec-head .num{font-family:"Barlow Condensed",sans-serif; font-weight:700; color:var(--red); font-size:1.6rem}
+  .sec-head h2{font-size:clamp(1.7rem,5vw,2.4rem); font-weight:700}
+  .sec-sub{color:var(--muted); max-width:680px; margin:4px 0 18px}
+
+  .card{background:var(--surface); border:1px solid var(--line); border-radius:var(--radius); box-shadow:var(--shadow); padding:20px}
+  .grid2{display:grid; gap:16px}
+  @media(min-width:820px){ .grid2{grid-template-columns:1fr 1fr} .grid2.wide{grid-template-columns:1.15fr .85fr} }
+
+  label.flabel{display:block; font-weight:700; font-size:.85rem; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin:0 0 6px}
+  input[type="number"],input[type="text"],select{
+    width:100%; padding:11px 12px; font:inherit; font-size:1.05rem; color:var(--ink);
+    background:var(--surface); border:1.5px solid var(--line); border-radius:10px;
+  }
+  input:focus,select:focus{outline:2px solid var(--red); outline-offset:1px; border-color:var(--red)}
+  .field{margin-bottom:14px}
+  .row2{display:grid; grid-template-columns:1fr 1fr; gap:12px}
+  .btn{
+    display:inline-flex; align-items:center; justify-content:center; gap:8px;
+    background:var(--red); color:#fff; border:0; border-radius:10px; cursor:pointer;
+    font:inherit; font-weight:700; padding:12px 20px; min-height:48px; font-size:1rem; width:100%;
+  }
+  .btn:active{transform:translateY(1px)}
+  .btn.ghost{background:var(--surface2); color:var(--ink); border:1px solid var(--line)}
+  .btn.small{width:auto; min-height:40px; padding:9px 16px; font-size:.92rem}
+  .hint{font-size:.86rem; color:var(--muted); margin-top:6px}
+  .alert{border-radius:12px; padding:13px 15px; font-size:.95rem; margin-top:14px; display:none}
+  .alert.show{display:block}
+  .alert.warn{background:var(--warn-bg); color:var(--warn); border:1px solid var(--warn)}
+  .alert.ok{background:var(--ok-bg); color:var(--ok); border:1px solid var(--ok)}
+
+  /* ---------- Results ---------- */
+  .big1rm{text-align:center; padding:8px 0 2px}
+  .big1rm .v{font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:clamp(3.4rem,12vw,5rem); line-height:1; color:var(--red)}
+  .big1rm .u{font-size:1.1rem; color:var(--muted); font-weight:600}
+  .levelbadge{display:inline-block; margin-top:10px; background:var(--ink); color:var(--bg); font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.12em; text-transform:uppercase; padding:7px 16px; border-radius:999px; font-size:1rem}
+  .levelbadge.red{background:var(--red); color:#fff}
+  .meter{height:12px; background:var(--surface2); border-radius:99px; overflow:hidden; margin:14px 0 6px}
+  .meter i{display:block; height:100%; background:linear-gradient(90deg,var(--red),var(--red-bright)); width:0; transition:width .5s ease}
+  .kv{display:flex; justify-content:space-between; gap:12px; padding:9px 0; border-bottom:1px dashed var(--line); font-size:.98rem}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-weight:700; text-align:right}
+  table{width:100%; border-collapse:collapse; font-size:.95rem}
+  th,td{padding:8px 10px; text-align:right; border-bottom:1px solid var(--line)}
+  th:first-child,td:first-child{text-align:left}
+  thead th{font-family:"Barlow Condensed",sans-serif; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); font-size:.9rem}
+  tr.hl td{background:var(--red-soft); font-weight:700}
+  .formulas td.fname{text-align:left; font-weight:600}
+  .tag{font-size:.72rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; background:var(--red); color:#fff; border-radius:6px; padding:2px 7px; margin-left:6px; vertical-align:middle}
+
+  /* share card preview */
+  .sharecard{
+    background:#0b0b0d; color:#fff; border-radius:14px; padding:22px; text-align:center; border-bottom:6px solid var(--red-bright);
+  }
+  .sharecard .sc-brand{color:#ff5c72; font-family:"Barlow Condensed",sans-serif; letter-spacing:.3em; font-weight:700; font-size:.8rem}
+  .sharecard .sc-ex{font-family:"Barlow Condensed",sans-serif; font-size:1.5rem; font-weight:600; text-transform:uppercase; margin-top:8px}
+  .sharecard .sc-v{font-family:"Barlow Condensed",sans-serif; font-size:4.2rem; font-weight:700; line-height:1; color:#fff}
+  .sharecard .sc-v small{font-size:1.4rem; color:#a7a7b0}
+  .sharecard .sc-row{display:flex; justify-content:center; gap:18px; flex-wrap:wrap; margin-top:10px; color:#cfcfd6; font-size:.95rem}
+  .sharecard .sc-row b{color:#fff}
+  .sharecard .sc-level{margin-top:12px; display:inline-block; background:var(--red-bright); color:#fff; font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.14em; padding:6px 16px; border-radius:999px; text-transform:uppercase}
+
+  /* tools */
+  .tools{display:grid; gap:16px}
+  @media(min-width:820px){ .tools{grid-template-columns:1fr 1fr} }
+  .tool h3{font-size:1.35rem; font-weight:700; margin-bottom:4px}
+  .tool p.desc{color:var(--muted); font-size:.93rem; margin:0 0 14px}
+  .outbox{background:var(--surface2); border-radius:12px; padding:14px 16px; margin-top:14px; font-size:.97rem; display:none}
+  .outbox.show{display:block}
+  .outbox .big{font-family:"Barlow Condensed",sans-serif; font-size:2rem; font-weight:700; color:var(--red); line-height:1.1}
+
+  /* plates */
+  .barbell{display:flex; align-items:center; gap:2px; margin:16px 0 6px; min-height:74px; overflow-x:auto; padding-bottom:4px}
+  .bar{flex:0 0 46px; height:10px; background:var(--muted); border-radius:3px}
+  .plate{flex:0 0 auto; border-radius:4px; background:var(--ink); color:var(--bg); display:flex; align-items:center; justify-content:center; font-size:.62rem; font-weight:700; writing-mode:vertical-rl; padding:4px 0}
+  .plate.p25{height:74px; width:20px; background:#b30d24; color:#fff}
+  .plate.p20{height:68px; width:19px; background:#2456a6; color:#fff}
+  .plate.p15{height:60px; width:17px; background:#c9a227; color:#111}
+  .plate.p10{height:52px; width:15px; background:#2e7d46; color:#fff}
+  .plate.p5{height:44px; width:13px}
+  .plate.p25s{height:36px; width:11px}
+  .plate.p125{height:30px; width:10px}
+  .plate.p05{height:24px; width:9px}
+  .collar{flex:0 0 8px; height:26px; background:var(--muted); border-radius:2px}
+
+  /* learn */
+  .learn-grid{display:grid; gap:16px}
+  @media(min-width:820px){ .learn-grid{grid-template-columns:1fr 1fr} }
+  .learn h3{font-size:1.3rem; font-weight:700; margin-bottom:8px}
+  .learn h3 .n{color:var(--red)}
+  .learn ul{margin:0; padding-left:20px}
+  .learn li{margin-bottom:7px}
+  .danger{background:#0b0b0d; color:#f2f2f4; border-radius:var(--radius); padding:22px; border-left:6px solid var(--red-bright)}
+  .danger h3{color:#fff; font-size:1.5rem}
+  .danger p,.danger li{color:#d6d6dc}
+  .danger strong{color:#ff8b9b}
+  details{background:var(--surface); border:1px solid var(--line); border-radius:12px; padding:6px 16px; margin-bottom:10px}
+  summary{cursor:pointer; font-weight:700; padding:10px 0; min-height:36px}
+  details p{color:var(--muted); margin:0 0 12px}
+
+  .example .step{background:var(--surface2); border-radius:10px; padding:10px 14px; font-size:.95rem; margin-top:8px}
+  .example .step b{color:var(--red)}
+
+  /* quiz */
+  .q{margin-bottom:18px}
+  .q p{font-weight:700; margin:0 0 8px}
+  .q label{display:flex; gap:10px; align-items:flex-start; background:var(--surface2); border-radius:10px; padding:11px 13px; margin-bottom:8px; cursor:pointer; min-height:44px}
+  .q label input{margin-top:4px; width:18px; height:18px; accent-color:var(--red)}
+  .q label.right{outline:2px solid var(--ok)}
+  .q label.wrong{outline:2px solid var(--red)}
+  .quizscore{font-family:"Barlow Condensed",sans-serif; font-size:1.6rem; font-weight:700; display:none; margin-top:8px}
+  .quizscore.show{display:block}
+
+  footer{margin-top:56px; border-top:2px solid var(--line); padding-top:20px; color:var(--muted); font-size:.88rem}
+  footer .fb{font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.24em; color:var(--ink); text-transform:uppercase}
+  .sr{position:absolute; left:-9999px}
+  @media (max-width:600px){
+    table{font-size:.86rem}
+    th,td{padding:7px 6px}
+    .hideS{display:none}
+  }
+  @media (prefers-reduced-motion: reduce){ *{transition:none !important; scroll-behavior:auto !important} }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="hero-inner">
+      <div class="brandline">Dark Muscle</div>
+      <h1>Calculadora <span>1RM</span></h1>
+      <p class="lead">Descubre tu repetición máxima real <strong>sin tener que probarla</strong>. Siete fórmulas, tu nivel de fuerza, los pesos exactos para cada porcentaje, calentamiento, discos y progresión — y la lección más importante: <strong>levantar pesado no es lo mismo que levantar bien</strong>.</p>
+      <div class="hero-stats">
+        <div class="hstat"><b>7</b><small>Fórmulas de 1RM</small></div>
+        <div class="hstat"><b>8</b><small>Ejercicios con niveles</small></div>
+        <div class="hstat"><b>6</b><small>Herramientas extra</small></div>
+        <div class="hstat"><b>0</b><small>Egolifting permitido</small></div>
+      </div>
+    </div>
+  </header>
+
+  <nav class="chips" aria-label="Secciones">
+    <a class="hot" href="#calculadora">Calculadora</a>
+    <a href="#porcentajes">Tabla de %</a>
+    <a href="#herramientas">Herramientas</a>
+    <a href="#niveles">Niveles de fuerza</a>
+    <a href="#ejemplos">Ejemplos</a>
+    <a href="#aprende">Aprende y no te lesiones</a>
+    <a href="#quiz">Test rápido</a>
+  </nav>
+
+  <!-- CALCULADORA -->
+  <section id="calculadora">
+    <div class="sec-head"><span class="num">01</span><h2>Tu 1RM estimado</h2></div>
+    <p class="sec-sub">Usa una serie reciente hecha <strong>con técnica limpia</strong>: sin rebotes, sin ayuda del compañero y sin acortar el recorrido. Si la técnica se rompió, esa serie no cuenta — el número saldría inflado y el peso de trabajo, peligroso.</p>
+
+    <div class="grid2 wide">
+      <div class="card">
+        <div class="field">
+          <label class="flabel" for="ex">Ejercicio</label>
+          <select id="ex">
+            <option value="banca">Press de banca</option>
+            <option value="sentadilla">Sentadilla</option>
+            <option value="muerto">Peso muerto</option>
+            <option value="militar">Press militar</option>
+            <option value="remo">Remo con barra</option>
+            <option value="frontal">Sentadilla frontal</option>
+            <option value="hip">Hip thrust</option>
+            <option value="curl">Curl de bíceps con barra</option>
+          </select>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="flabel" for="peso">Peso levantado</label>
+            <input type="number" id="peso" inputmode="decimal" min="1" step="0.5" placeholder="80" />
+          </div>
+          <div class="field">
+            <label class="flabel" for="reps">Repeticiones</label>
+            <input type="number" id="reps" inputmode="numeric" min="1" max="30" step="1" placeholder="6" />
+          </div>
+        </div>
+        <div class="row2">
+          <div class="field">
+            <label class="flabel" for="bw">Tu peso corporal (kg)</label>
+            <input type="number" id="bw" inputmode="decimal" min="30" step="0.5" placeholder="85" />
+            <p class="hint">Para tu fuerza relativa y tu nivel. Opcional pero recomendado.</p>
+          </div>
+          <div class="field">
+            <label class="flabel" for="unit">Unidad</label>
+            <select id="unit">
+              <option value="kg">Kilos (kg)</option>
+              <option value="lb">Libras (lb)</option>
+            </select>
+          </div>
+        </div>
+        <div class="field">
+          <label class="flabel" for="rir">¿Cuántas repes te quedaban en la recámara? (RIR)</label>
+          <select id="rir">
+            <option value="0">0 — fue al fallo total</option>
+            <option value="1">1 — me quedaba 1</option>
+            <option value="2" selected>2 — me quedaban 2</option>
+            <option value="3">3 — me quedaban 3</option>
+            <option value="4">4 o más — fue cómoda</option>
+          </select>
+          <p class="hint">Si no llegaste al fallo, sumamos esas repes a la estimación. Así el cálculo es honesto.</p>
+        </div>
+        <button class="btn" id="calcBtn" type="button">Calcular mi 1RM</button>
+        <div class="alert warn" id="repWarn"></div>
+        <div class="alert ok" id="repOk"></div>
+      </div>
+
+      <div class="card" id="resultCard" aria-live="polite">
+        <div class="big1rm">
+          <div class="v"><span id="r1rm">—</span> <span class="u" id="rUnit">kg</span></div>
+          <div class="hint" style="margin-top:2px">1RM estimado · fórmula recomendada: <strong>Brzycki</strong></div>
+          <div><span class="levelbadge red" id="rLevel" style="display:none"></span></div>
+        </div>
+        <div class="meter" aria-hidden="true"><i id="rMeter"></i></div>
+        <p class="hint" id="rMeterTxt" style="margin-top:0"></p>
+        <div id="rDetails">
+          <div class="kv"><span>Fuerza relativa</span><b id="rRel">—</b></div>
+          <div class="kv"><span>Para el siguiente nivel</span><b id="rNext">—</b></div>
+          <div class="kv"><span>Rango probable (mín – máx entre fórmulas)</span><b id="rRange">—</b></div>
+          <div class="kv"><span>Media de las 7 fórmulas</span><b id="rAvg">—</b></div>
+        </div>
+        <h3 style="margin:18px 0 8px; font-size:1.15rem">Las 7 fórmulas, comparadas</h3>
+        <table class="formulas" aria-label="Resultados por fórmula">
+          <tbody id="formulaRows"></tbody>
+        </table>
+        <p class="hint">¿Por qué varían? Cada fórmula se creó con poblaciones distintas. Brzycki es la más fiable hasta 10 repeticiones; por eso manda aquí. Si las fórmulas difieren mucho, tu serie fue de demasiadas repes: repite el test con 3–6 repes.</p>
+      </div>
+    </div>
+
+    <!-- Share card -->
+    <div class="grid2" style="margin-top:16px">
+      <div class="sharecard" id="shareCard">
+        <div class="sc-brand">Dark Muscle · 1RM</div>
+        <div class="sc-ex" id="scEx">Press de banca</div>
+        <div class="sc-v"><span id="scV">—</span> <small>kg</small></div>
+        <div class="sc-row">
+          <span>Serie: <b id="scSerie">—</b></span>
+          <span>Relativa: <b id="scRel">—</b></span>
+        </div>
+        <div><span class="sc-level" id="scLevel">Sin calcular</span></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:1.35rem; margin-bottom:6px">Comparte tu marca</h3>
+        <p class="sec-sub" style="margin-bottom:14px">Descarga tu tarjeta en vertical, lista para historias, o copia el resumen y reta a un amigo. La rivalidad sana sí; el egolifting, no.</p>
+        <button class="btn" id="dlCard" type="button">Descargar tarjeta (PNG)</button>
+        <button class="btn ghost" id="copyBtn" type="button" style="margin-top:10px">Copiar resumen y retar a un amigo</button>
+        <p class="hint" id="copyMsg" role="status"></p>
+        <canvas id="cardCanvas" width="1080" height="1350" class="sr" aria-hidden="true"></canvas>
+      </div>
+    </div>
+  </section>
+
+  <!-- PORCENTAJES -->
+  <section id="porcentajes">
+    <div class="sec-head"><span class="num">02</span><h2>Tabla de porcentajes</h2></div>
+    <p class="sec-sub">Con tu 1RM calculado, estos son los pesos exactos para cada intensidad y las repeticiones que deberían salir con técnica limpia. Es la tabla que usarás cada semana: guárdala.</p>
+    <div class="card">
+      <div style="overflow-x:auto">
+      <table aria-label="Tabla de porcentajes del 1RM">
+        <thead><tr><th>% del 1RM</th><th>Peso</th><th>Repes aprox.</th><th class="hideS">Para qué sirve</th></tr></thead>
+        <tbody id="pctRows"></tbody>
+      </table>
+      </div>
+      <p class="hint">Calcula primero tu 1RM arriba para ver los pesos. Zona orientativa: 90–100% fuerza máxima · 75–88% fuerza-hipertrofia · 60–74% hipertrofia · &lt;60% técnica y bombeo.</p>
+    </div>
+  </section>
+
+  <!-- HERRAMIENTAS -->
+  <section id="herramientas">
+    <div class="sec-head"><span class="num">03</span><h2>Herramientas del hierro</h2></div>
+    <p class="sec-sub">Seis calculadoras que usan tu 1RM (o el que escribas) para resolver lo que pasa de verdad en el gimnasio: qué peso poner hoy, cómo calentar, cómo cargar la barra y cómo progresar.</p>
+
+    <div class="tools">
+      <!-- Inversa -->
+      <div class="card tool">
+        <h3>Calculadora inversa</h3>
+        <p class="desc">“Quiero hacer 8 repes, ¿qué peso pongo?” Dado un 1RM y unas repes objetivo, te da el peso.</p>
+        <div class="field"><label class="flabel" for="inv1rm">1RM (kg)</label><input type="number" id="inv1rm" inputmode="decimal" step="0.5" placeholder="93" /></div>
+        <div class="field"><label class="flabel" for="invReps">Repeticiones objetivo</label><input type="number" id="invReps" inputmode="numeric" min="1" max="20" step="1" placeholder="8" /></div>
+        <button class="btn" id="invBtn" type="button">Calcular peso</button>
+        <div class="outbox" id="invOut"></div>
+      </div>
+
+      <!-- RPE/RIR -->
+      <div class="card tool">
+        <h3>Peso por RPE / RIR</h3>
+        <p class="desc">Entrena por sensaciones como los pros: elige repes y esfuerzo (RPE 10 = fallo; RIR 2 = te quedan 2) y te da el peso.</p>
+        <div class="field"><label class="flabel" for="rpe1rm">1RM (kg)</label><input type="number" id="rpe1rm" inputmode="decimal" step="0.5" placeholder="93" /></div>
+        <div class="row2">
+          <div class="field"><label class="flabel" for="rpeReps">Repes</label><input type="number" id="rpeReps" inputmode="numeric" min="1" max="10" step="1" placeholder="5" /></div>
+          <div class="field"><label class="flabel" for="rpeVal">Esfuerzo</label>
+            <select id="rpeVal">
+              <option value="10">RPE 10 · RIR 0 (fallo)</option>
+              <option value="9">RPE 9 · RIR 1</option>
+              <option value="8" selected>RPE 8 · RIR 2</option>
+              <option value="7">RPE 7 · RIR 3</option>
+            </select>
+          </div>
+        </div>
+        <button class="btn" id="rpeBtn" type="button">Calcular peso</button>
+        <div class="outbox" id="rpeOut"></div>
+      </div>
+
+      <!-- Calentamiento -->
+      <div class="card tool">
+        <h3>Calentamiento inteligente</h3>
+        <p class="desc">Llegar frío a una serie pesada es la lesión más tonta y la más común. Escribe tu serie principal y te monto la rampa.</p>
+        <div class="row2">
+          <div class="field"><label class="flabel" for="wuPeso">Serie principal (kg)</label><input type="number" id="wuPeso" inputmode="decimal" step="0.5" placeholder="90" /></div>
+          <div class="field"><label class="flabel" for="wuReps">Repes de la serie</label><input type="number" id="wuReps" inputmode="numeric" min="1" max="15" step="1" placeholder="5" /></div>
+        </div>
+        <button class="btn" id="wuBtn" type="button">Generar calentamiento</button>
+        <div class="outbox" id="wuOut"></div>
+      </div>
+
+      <!-- Discos -->
+      <div class="card tool">
+        <h3>Calculadora de discos</h3>
+        <p class="desc">¿Cómo se carga la barra? Escribe el peso total y te digo qué discos van en cada lado.</p>
+        <div class="row2">
+          <div class="field"><label class="flabel" for="plPeso">Peso total (kg)</label><input type="number" id="plPeso" inputmode="decimal" step="0.5" placeholder="100" /></div>
+          <div class="field"><label class="flabel" for="plBar">Barra</label>
+            <select id="plBar"><option value="20">Olímpica · 20 kg</option><option value="15">De mujer · 15 kg</option><option value="10">Técnica · 10 kg</option></select>
+          </div>
+        </div>
+        <button class="btn" id="plBtn" type="button">Cargar la barra</button>
+        <div class="outbox" id="plOut"></div>
+      </div>
+
+      <!-- Progresión -->
+      <div class="card tool">
+        <h3>Plan de progresión · 4 semanas</h3>
+        <p class="desc">Un ejemplo de bloque de fuerza tipo 5/3/1 simplificado: sube poco, pero sube siempre. La semana 4 es de descarga — no es opcional.</p>
+        <div class="field"><label class="flabel" for="pg1rm">1RM (kg)</label><input type="number" id="pg1rm" inputmode="decimal" step="0.5" placeholder="93" /></div>
+        <button class="btn" id="pgBtn" type="button">Generar bloque</button>
+        <div class="outbox" id="pgOut"></div>
+      </div>
+
+      <!-- Wilks + conversor -->
+      <div class="card tool">
+        <h3>Wilks y conversor</h3>
+        <p class="desc">El Wilks compara tu fuerza total (sentadilla + banca + muerto) con la de cualquier peso corporal. Y el conversor, para los discos en libras.</p>
+        <div class="row2">
+          <div class="field"><label class="flabel" for="wkSq">Sentadilla 1RM</label><input type="number" id="wkSq" inputmode="decimal" step="0.5" placeholder="140" /></div>
+          <div class="field"><label class="flabel" for="wkBp">Banca 1RM</label><input type="number" id="wkBp" inputmode="decimal" step="0.5" placeholder="100" /></div>
+        </div>
+        <div class="row2">
+          <div class="field"><label class="flabel" for="wkDl">Muerto 1RM</label><input type="number" id="wkDl" inputmode="decimal" step="0.5" placeholder="180" /></div>
+          <div class="field"><label class="flabel" for="wkSex">Sexo</label>
+            <select id="wkSex"><option value="m">Hombre</option><option value="f">Mujer</option></select>
+          </div>
+        </div>
+        <div class="field"><label class="flabel" for="wkBw">Peso corporal (kg)</label><input type="number" id="wkBw" inputmode="decimal" step="0.5" placeholder="85" /></div>
+        <button class="btn" id="wkBtn" type="button">Calcular Wilks</button>
+        <div class="outbox" id="wkOut"></div>
+        <div style="border-top:1px dashed var(--line); margin-top:18px; padding-top:14px">
+          <div class="row2">
+            <div class="field" style="margin:0"><label class="flabel" for="cvVal">Conversor kg ⇄ lb</label><input type="number" id="cvVal" inputmode="decimal" step="0.5" placeholder="100" /></div>
+            <div class="field" style="margin:0"><label class="flabel" for="cvDir">Dirección</label>
+              <select id="cvDir"><option value="k2l">kg → lb</option><option value="l2k">lb → kg</option></select>
+            </div>
+          </div>
+          <p class="hint" id="cvOut" style="font-size:1rem; color:var(--ink); font-weight:600"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NIVELES -->
+  <section id="niveles">
+    <div class="sec-head"><span class="num">04</span><h2>Niveles de fuerza</h2></div>
+    <p class="sec-sub">Referencias orientativas de 1RM según tu peso corporal, para el ejercicio y el peso que escribas. Sirven para saber dónde estás y qué perseguir — no para compararte con nadie de Instagram que quizá ni levanta eso de verdad.</p>
+    <div class="card">
+      <div class="row2">
+        <div class="field"><label class="flabel" for="stEx">Ejercicio</label>
+          <select id="stEx">
+            <option value="banca">Press de banca</option>
+            <option value="sentadilla">Sentadilla</option>
+            <option value="muerto">Peso muerto</option>
+            <option value="militar">Press militar</option>
+            <option value="remo">Remo con barra</option>
+            <option value="frontal">Sentadilla frontal</option>
+            <option value="hip">Hip thrust</option>
+            <option value="curl">Curl de bíceps con barra</option>
+          </select>
+        </div>
+        <div class="field"><label class="flabel" for="stBw">Tu peso corporal (kg)</label><input type="number" id="stBw" inputmode="decimal" step="0.5" placeholder="85" /></div>
+      </div>
+      <div style="overflow-x:auto">
+      <table aria-label="Niveles de fuerza por ejercicio">
+        <thead><tr><th>Nivel</th><th>1RM orientativo</th><th>× tu peso</th><th class="hideS">Qué significa</th></tr></thead>
+        <tbody id="stRows"></tbody>
+      </table>
+      </div>
+      <p class="hint">Estándares orientativos para hombres adultos entrenando con técnica correcta; en mujeres los valores suelen situarse aproximadamente un 25–35% por debajo en tren superior y un 15–25% en tren inferior. La genética, la edad y los años de entreno mueven mucho estas cifras.</p>
+    </div>
+  </section>
+
+  <!-- EJEMPLOS -->
+  <section id="ejemplos">
+    <div class="sec-head"><span class="num">05</span><h2>Ejemplos resueltos</h2></div>
+    <p class="sec-sub">Así se calcula a mano, paso a paso. Si entiendes estos tres ejemplos, entiendes toda la calculadora.</p>
+    <div class="grid2">
+      <div class="card example">
+        <h3 style="font-size:1.3rem">Ejemplo 1 · Banca: 80 kg × 6 repes</h3>
+        <div class="step"><b>Paso 1.</b> Brzycki: 1RM = peso × 36 ÷ (37 − repes) = 80 × 36 ÷ 31.</div>
+        <div class="step"><b>Paso 2.</b> 80 × 36 = 2.880 → 2.880 ÷ 31 = <b>92,9 kg</b>.</div>
+        <div class="step"><b>Paso 3.</b> Epley da 80 × (1 + 6/30) = 96 kg. El rango realista está entre ambos: trabaja con <b>≈ 93 kg</b>.</div>
+        <div class="step"><b>Uso práctico:</b> para series de 8 repes al 75% → 0,75 × 93 ≈ <b>70 kg</b>.</div>
+      </div>
+      <div class="card example">
+        <h3 style="font-size:1.3rem">Ejemplo 2 · Sentadilla: 100 kg × 5 repes</h3>
+        <div class="step"><b>Paso 1.</b> Brzycki: 100 × 36 ÷ (37 − 5) = 3.600 ÷ 32.</div>
+        <div class="step"><b>Paso 2.</b> = <b>112,5 kg</b> de 1RM estimado.</div>
+        <div class="step"><b>Paso 3.</b> Si pesas 85 kg, tu fuerza relativa es 112,5 ÷ 85 = <b>1,32 × tu peso</b>: nivel intermedio alto en sentadilla.</div>
+        <div class="step"><b>Uso práctico:</b> bloque de fuerza al 85% → <b>95 kg</b> para series de 3.</div>
+      </div>
+      <div class="card example">
+        <h3 style="font-size:1.3rem">Ejemplo 3 · Peso muerto: 140 kg × 3 repes</h3>
+        <div class="step"><b>Paso 1.</b> Brzycki: 140 × 36 ÷ (37 − 3) = 5.040 ÷ 34 = <b>148,2 kg</b>.</div>
+        <div class="step"><b>Paso 2.</b> Epley: 140 × (1 + 3/30) = <b>154 kg</b>. Con pocas repes las fórmulas se acercan: la estimación es sólida.</div>
+        <div class="step"><b>Uso práctico:</b> calentamiento para una serie top de 140: 60×5, 85×4, 105×3, 125×2, 140×3.</div>
+      </div>
+      <div class="card example">
+        <h3 style="font-size:1.3rem">Ejemplo 4 · El error: 60 kg × 15 repes</h3>
+        <div class="step"><b>El problema:</b> con 15 repes, Brzycki dice 98 kg y Lombardi ≈ 79 kg. Una diferencia de unos 19 kg no es un dato: es una adivinanza.</div>
+        <div class="step"><b>La solución:</b> sube el peso y haz una serie de <b>4–6 repes</b> con técnica limpia. Ahí las fórmulas coinciden y el número es de fiar.</div>
+        <div class="step"><b>Regla:</b> de 1 a 5 repes, precisión alta · de 6 a 10, buena · más de 10, solo orientativa · más de 15, no la uses.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- APRENDE -->
+  <section id="aprende">
+    <div class="sec-head"><span class="num">06</span><h2>Aprende: fuerza sin lesionarte</h2></div>
+    <p class="sec-sub">La parte que de verdad importa. Un 1RM no te hace fuerte: te hace fuerte entrenar años sin parar por una lesión. Lee esto antes de perseguir números.</p>
+
+    <div class="danger" style="margin-bottom:16px">
+      <h3>Egolifting: el enemigo</h3>
+      <p><strong>Egolifting</strong> es cargar más peso del que controlas para impresionar — a otros o a tu propio ego — sacrificando técnica, recorrido y seguridad. Sus marcas de fábrica:</p>
+      <ul>
+        <li>Rebotar la barra en el pecho, recortar la sentadilla a media pierna o redondear la espalda en el peso muerto.</li>
+        <li>El compañero “ayuda un poco” en cada repe… y esa ayuda levanta medio peso.</li>
+        <li>Gritar, grabar y subir el vídeo importa más que la serie.</li>
+      </ul>
+      <p>El precio: roturas de pectoral, hernias discales, hombros destrozados y meses — o años — sin entrenar. <strong>Nadie recuerda tu PR de hace un mes. Tu cuerpo sí recuerda la lesión.</strong> La repe que cuenta es la que sale con técnica limpia; la que sale fea no suma fuerza, suma riesgo.</p>
+    </div>
+
+    <div class="learn-grid learn">
+      <div class="card">
+        <h3><span class="n">A.</span> Por qué estimar y no probar</h3>
+        <ul>
+          <li>Probar un 1RM real es un test de máximo riesgo: un solo intento, con la fatiga y la técnica al límite.</li>
+          <li>Una serie de 3–6 repes bien hecha estima tu 1RM con un error pequeño, y además <em>entrena</em>: el test no construye músculo, la serie sí.</li>
+          <li>Reserva los intentos máximos reales para contextos controlados: rack con seguros, compañero que sabe asistir y meses de experiencia.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="n">B.</span> RIR: tu freno de seguridad</h3>
+        <ul>
+          <li><strong>RIR</strong> = repeticiones en reserva. RIR 2 significa que podrías haber hecho 2 repes más con buena técnica.</li>
+          <li>La mayoría de tu entrenamiento debería vivir en <strong>RIR 1–3</strong>. El fallo constante machaca articulaciones y sistema nervioso y frena el progreso.</li>
+          <li>Si no sabes estimar tu RIR, aún no estás listo para entrenar al fallo ni para probar máximos.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="n">C.</span> Cuándo NO buscar un máximo</h3>
+        <ul>
+          <li>Llevas menos de 6 meses entrenando: tu técnica aún cambia cada semana; tu “1RM” de hoy no significa nada.</li>
+          <li>Tienes dolor (que no es lo mismo que molestia muscular), duermes mal o llevas días de mucho estrés.</li>
+          <li>Estás solo, sin rack ni seguros, o nadie puede asistirte en banca.</li>
+          <li>Acabas de volver de una lesión o de un parón largo: reconstruye con porcentajes bajos durante semanas.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="n">D.</span> Técnica antes que kilos</h3>
+        <ul>
+          <li>Recorrido completo y controlado: la repe parcial con más peso entrena menos y engaña a la calculadora.</li>
+          <li>Velocidad: si la barra se para a mitad de repe durante segundos, el peso te supera — bájalo un 5–10%.</li>
+          <li>Grábate desde un lado: el vídeo no miente, la sensación sí.</li>
+          <li>Progresión pequeña: subir 2,5 kg bien hechos vale más que 10 kg robados.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="n">E.</span> Señales de alarma: para y baja</h3>
+        <ul>
+          <li>Dolor agudo, pinchazo o chasquido en una articulación: la serie se acabó, sin negociar.</li>
+          <li>La técnica se rompe dos repes seguidas (espalda que se redondea, rodillas que colapsan, cadera que se levanta antes que la barra).</li>
+          <li>Mareo, visión borrosa o dolor de cabeza intenso en un esfuerzo máximo.</li>
+          <li>Un lado del cuerpo empuja claramente más que el otro con cargas altas.</li>
+        </ul>
+      </div>
+      <div class="card">
+        <h3><span class="n">F.</span> Cómo hacer bien tu serie de test</h3>
+        <ul>
+          <li>Calienta con la rampa de la herramienta de arriba: nunca saltes directo al peso.</li>
+          <li>Elige un peso que creas poder levantar 4–6 veces. Haz la serie descansado, al principio de la sesión.</li>
+          <li>Para la serie en la primera repe en la que la técnica se rompa: esas son tus repes válidas.</li>
+          <li>Apunta peso, repes y RIR. Con ese registro, tus estimaciones mejoran mes a mes.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div style="margin-top:18px">
+      <details>
+        <summary>¿Qué fórmula es la mejor?</summary>
+        <p>Para la mayoría, Brzycki con series de 10 repes o menos: es la que menos se desvía en estudios con levantadores entrenados. Epley tiende a dar un poco más alto. La estrategia inteligente no es fiarte de una: mira el rango entre fórmulas y entrena con el valor conservador.</p>
+      </details>
+      <details>
+        <summary>¿Cada cuánto debería recalcular mi 1RM?</summary>
+        <p>Cada 4–6 semanas, o cuando tu serie de referencia cambie de forma clara (por ejemplo, pasas de 80×6 a 80×8 con el mismo RIR). Recalcular cada semana es perseguir ruido, no progreso.</p>
+      </details>
+      <details>
+        <summary>¿Sirve para ejercicios con mancuernas o máquinas?</summary>
+        <p>La estimación sí, con más error: en máquinas el peso marcado no es comparable entre marcas, y en mancuernas la estabilización cambia todo. Los niveles de fuerza de esta página están pensados para barra libre.</p>
+      </details>
+      <details>
+        <summary>¿El 1RM estimado vale para planificar mi entreno?</summary>
+        <p>Sí, es su uso principal: sacar porcentajes de trabajo. Empieza siempre por el extremo bajo del rango y ajusta por RIR en la primera sesión. Si una serie al 75% sale a RIR 5, el problema es la estimación, no tú: recalcula.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- QUIZ -->
+  <section id="quiz">
+    <div class="sec-head"><span class="num">07</span><h2>Test rápido: ¿levantas con cabeza?</h2></div>
+    <p class="sec-sub">Cinco preguntas. Si fallas alguna, vuelve a la sección de aprende antes de volver a cargar la barra.</p>
+    <div class="card">
+      <div class="q" data-a="1">
+        <p>1. Haces 5 repes, pero en la 4ª la técnica ya se rompió y la 5ª salió con ayuda. ¿Cuántas repes cuentan para estimar tu 1RM?</p>
+        <label><input type="radio" name="q1" value="0" /> Las 5, el peso se movió igual</label>
+        <label><input type="radio" name="q1" value="1" /> 3: las hechas con técnica limpia</label>
+        <label><input type="radio" name="q1" value="0" /> 5, y sumo un 5% por el esfuerzo</label>
+      </div>
+      <div class="q" data-a="1">
+        <p>2. ¿Qué rango de repeticiones da la estimación de 1RM más fiable?</p>
+        <label><input type="radio" name="q2" value="0" /> 15–20 repes, más datos</label>
+        <label><input type="radio" name="q2" value="1" /> 3–6 repes con técnica limpia</label>
+        <label><input type="radio" name="q2" value="0" /> Da igual el rango</label>
+      </div>
+      <div class="q" data-a="1">
+        <p>3. Entrenas a RIR 2. Eso significa que…</p>
+        <label><input type="radio" name="q3" value="0" /> Haces 2 series más</label>
+        <label><input type="radio" name="q3" value="0" /> Descansas 2 minutos</label>
+        <label><input type="radio" name="q3" value="1" /> Te quedaban 2 repes buenas en la recámara</label>
+      </div>
+      <div class="q" data-a="1">
+        <p>4. En plena serie pesada notas un pinchazo agudo en el hombro. ¿Qué haces?</p>
+        <label><input type="radio" name="q4" value="1" /> Paro la serie al momento y valoro el dolor</label>
+        <label><input type="radio" name="q4" value="0" /> Termino la serie, ya estoy caliente</label>
+        <label><input type="radio" name="q4" value="0" /> Bajo un poco el peso y sigo con ese ejercicio</label>
+      </div>
+      <div class="q" data-a="1">
+        <p>5. Quieres subir tu banca. La progresión más inteligente es…</p>
+        <label><input type="radio" name="q5" value="0" /> Probar un máximo nuevo cada semana</label>
+        <label><input type="radio" name="q5" value="1" /> Subir 2,5 kg cuando las series salen con técnica y RIR controlado</label>
+        <label><input type="radio" name="q5" value="0" /> Copiar los pesos de alguien más fuerte de Instagram</label>
+      </div>
+      <button class="btn" id="quizBtn" type="button">Corregir test</button>
+      <p class="quizscore" id="quizScore" role="status"></p>
+    </div>
+  </section>
+
+  <footer>
+    <p class="fb">Dark Muscle · Nacido para el hierro</p>
+    <p>Calculadora educativa. Todos los valores son estimaciones orientativas a partir de fórmulas publicadas (Brzycki, Epley, Lander, Lombardi, Mayhew, O'Conner y Wathan) y estándares de fuerza de referencia; ningún resultado sustituye la valoración de un profesional cualificado. Si tienes dolor o una lesión, consulta a un profesional sanitario antes de entrenar pesado. Entrena fuerte, pero entrena con cabeza: la técnica manda y el peso obedece.</p>
+  </footer>
+</div>
+
+<script>
+(function(){
+"use strict";
+var $ = function(id){ return document.getElementById(id); };
+var LB = 2.2046226218;
+
+var EXNAMES = {
+  banca:"Press de banca", sentadilla:"Sentadilla", muerto:"Peso muerto",
+  militar:"Press militar", remo:"Remo con barra", frontal:"Sentadilla frontal",
+  hip:"Hip thrust", curl:"Curl de bíceps con barra"
+};
+/* Niveles: [nombre, ratio x peso corporal, significado] */
+var STANDARDS = {
+  banca:      [["Principiante",0.50,"Estás construyendo la base"],["Novato",0.75,"Ya entrenas en serio"],["Intermedio",1.00,"Levantas tu peso: respeto"],["Avanzado",1.30,"Más fuerte que la mayoría del gym"],["Élite",1.60,"Territorio de competición"]],
+  sentadilla: [["Principiante",0.75,"Estás construyendo la base"],["Novato",1.10,"Ya entrenas en serio"],["Intermedio",1.50,"Pierna seria y técnica sólida"],["Avanzado",1.90,"Más fuerte que la mayoría del gym"],["Élite",2.30,"Territorio de competición"]],
+  muerto:     [["Principiante",1.00,"Estás construyendo la base"],["Novato",1.40,"Ya entrenas en serio"],["Intermedio",1.90,"Espalda y agarre de verdad"],["Avanzado",2.40,"Más fuerte que la mayoría del gym"],["Élite",2.90,"Territorio de competición"]],
+  militar:    [["Principiante",0.35,"Estás construyendo la base"],["Novato",0.50,"Ya entrenas en serio"],["Intermedio",0.65,"Hombros que se notan"],["Avanzado",0.85,"Más fuerte que la mayoría del gym"],["Élite",1.05,"Territorio de competición"]],
+  remo:       [["Principiante",0.50,"Estás construyendo la base"],["Novato",0.70,"Ya entrenas en serio"],["Intermedio",0.90,"Espalda en construcción"],["Avanzado",1.10,"Más fuerte que la mayoría del gym"],["Élite",1.35,"Territorio de competición"]],
+  frontal:    [["Principiante",0.60,"Estás construyendo la base"],["Novato",0.85,"Ya entrenas en serio"],["Intermedio",1.10,"Cuádriceps y core sólidos"],["Avanzado",1.40,"Más fuerte que la mayoría del gym"],["Élite",1.70,"Territorio de competición"]],
+  hip:        [["Principiante",0.75,"Estás construyendo la base"],["Novato",1.00,"Ya entrenas en serio"],["Intermedio",1.40,"Glúteo que empuja de verdad"],["Avanzado",1.80,"Más fuerte que la mayoría del gym"],["Élite",2.25,"Territorio de competición"]],
+  curl:       [["Principiante",0.25,"Estás construyendo la base"],["Novato",0.35,"Ya entrenas en serio"],["Intermedio",0.50,"Bíceps con fundamento"],["Avanzado",0.65,"Más fuerte que la mayoría del gym"],["Élite",0.80,"Territorio de competición"]]
+};
+var LEVELNAMES = ["Sin nivel","Principiante","Novato","Intermedio","Avanzado","Élite"];
+
+function formulas(w, r){
+  return [
+    ["Brzycki",  w * 36 / (37 - r), true],
+    ["Epley",    w * (1 + r/30), false],
+    ["Lander",   (100*w) / (101.3 - 2.67123*r), false],
+    ["Lombardi", w * Math.pow(r, 0.10), false],
+    ["Mayhew",   (100*w) / (52.2 + 41.9*Math.exp(-0.055*r)), false],
+    ["O'Conner", w * (1 + 0.025*r), false],
+    ["Wathan",   (100*w) / (48.8 + 53.8*Math.exp(-0.075*r)), false]
+  ];
+}
+function fmt(n, unit){ return (Math.round(n*10)/10).toLocaleString("es-ES") + " " + unit; }
+function round25(n){ return Math.round(n/2.5)*2.5; }
+
+var state = { oneRMkg: null, ex: "banca", bw: null, unit: "kg", serieTxt:"", rel:null, levelIdx:0 };
+
+function levelFor(ex, oneRMkg, bw){
+  if(!bw || bw<=0) return {idx:0, next:null, pct:0};
+  var ratio = oneRMkg / bw, st = STANDARDS[ex], idx = 0, next = null;
+  for(var i=0;i<st.length;i++){ if(ratio >= st[i][1]) idx = i+1; }
+  if(idx < st.length) next = st[idx]; /* el siguiente nivel por encima */
+  var floor = idx===0 ? 0 : st[idx-1][1];
+  var ceil  = idx < st.length ? st[idx][1] : st[st.length-1][1]*1.15;
+  var pct = Math.min(100, Math.max(0, (ratio - floor)/(ceil - floor)*100 ));
+  return { idx: idx, next: next, pct: pct, ratio: ratio };
+}
+
+function calculate(){
+  var ex = $("ex").value;
+  var unit = $("unit").value;
+  var wIn = parseFloat($("peso").value), repsIn = parseInt($("reps").value,10);
+  var bwIn = parseFloat($("bw").value);
+  var rir = parseInt($("rir").value,10);
+  var warn = $("repWarn"), ok = $("repOk");
+  warn.className = "alert warn"; ok.className = "alert ok";
+  if(!(wIn>0) || !(repsIn>=1)){
+    warn.textContent = "Escribe el peso y las repeticiones de tu serie para calcular.";
+    warn.classList.add("show"); return;
+  }
+  var reps = Math.min(repsIn + rir, 36);
+  var wKg = unit==="lb" ? wIn/LB : wIn;
+  var bwKg = bwIn>0 ? (unit==="lb" ? bwIn/LB : bwIn) : null;
+
+  var fs = formulas(wKg, reps);
+  var brz = fs[0][1];
+  var vals = fs.map(function(f){return f[1];});
+  var avg = vals.reduce(function(a,b){return a+b;},0)/vals.length;
+  var mn = Math.min.apply(null, vals), mx = Math.max.apply(null, vals);
+  var conv = unit==="lb" ? LB : 1;
+
+  state.oneRMkg = brz; state.ex = ex; state.bw = bwKg; state.unit = unit;
+  state.serieTxt = fmt(wIn, unit) + " × " + repsIn + (rir>0 ? " (RIR "+rir+")" : "");
+
+  $("r1rm").textContent = (Math.round(brz*conv*10)/10).toLocaleString("es-ES");
+  $("rUnit").textContent = unit;
+  $("rRange").textContent = fmt(mn*conv, unit) + " – " + fmt(mx*conv, unit);
+  $("rAvg").textContent = fmt(avg*conv, unit);
+
+  var lv = levelFor(ex, brz, bwKg);
+  state.levelIdx = lv.idx; state.rel = lv.ratio || null;
+  var badge = $("rLevel");
+  if(bwKg){
+    badge.style.display = "inline-block";
+    badge.textContent = "Nivel " + LEVELNAMES[lv.idx];
+    $("rRel").textContent = "×" + (lv.ratio).toFixed(2).replace(".",",") + " tu peso corporal";
+    $("rMeter").style.width = lv.pct + "%";
+    if(lv.next){
+      var needKg = lv.next[1]*bwKg - brz;
+      $("rNext").textContent = "+" + fmt(needKg*conv, unit) + " para ser " + lv.next[0];
+      $("rMeterTxt").textContent = "Vas por el " + Math.round(lv.pct) + "% del camino hacia " + lv.next[0] + ". Sin prisa y sin romper la técnica: así se llega.";
+    } else {
+      $("rNext").textContent = "Estás en el nivel máximo de la tabla";
+      $("rMeterTxt").textContent = "Nivel Élite. Ahora el juego es mantenerlo sin lesionarte.";
+    }
+  } else {
+    badge.style.display = "none";
+    $("rRel").textContent = "Añade tu peso corporal para verla";
+    $("rNext").textContent = "Añade tu peso corporal para verlo";
+    $("rMeter").style.width = "0%"; $("rMeterTxt").textContent = "";
+  }
+
+  var rows = "";
+  fs.forEach(function(f){
+    rows += "<tr" + (f[2] ? " class='hl'" : "") + "><td class='fname'>" + f[0] + (f[2] ? "<span class='tag'>Recomendada</span>" : "") + "</td><td>" + fmt(f[1]*conv, unit) + "</td></tr>";
+  });
+  $("formulaRows").innerHTML = rows;
+
+  if(repsIn + rir > 12){
+    warn.textContent = "Ojo: con más de 12 repeticiones equivalentes las fórmulas pierden mucha precisión (mira lo que se separan entre sí). Para un número de fiar, repite la serie con un peso que te deje en 3–6 repes limpias.";
+    warn.classList.add("show");
+  } else if(repsIn + rir >= 2 && repsIn + rir <= 6){
+    ok.textContent = "Serie en el rango ideal (2–6 repes equivalentes): esta estimación es de las más fiables que existen.";
+    ok.classList.add("show");
+  }
+  renderPct();
+  renderShare();
+  /* Alimenta las herramientas con el 1RM calculado */
+  var orm = Math.round(brz*10)/10;
+  ["inv1rm","rpe1rm","pg1rm"].forEach(function(id){ $(id).value = orm; });
+  $("wuPeso").value = Math.round(wKg*10)/10; $("wuReps").value = repsIn;
+}
+
+function repsForPct(p){ /* inverso de Brzycki */
+  var r = 37 - 36*p; return r < 1 ? 1 : Math.round(r);
+}
+var PCTUSE = [[100,"Test máximo (casi nunca necesario)"],[95,"Fuerza máxima"],[90,"Fuerza máxima"],[85,"Fuerza"],[80,"Fuerza – hipertrofia"],[75,"Hipertrofia con carga"],[70,"Hipertrofia"],[65,"Hipertrofia / técnica"],[60,"Técnica y velocidad"],[50,"Calentamiento / bombeo"]];
+function renderPct(){
+  var tb = $("pctRows"), html = "";
+  PCTUSE.forEach(function(row){
+    var p = row[0];
+    var wTxt = state.oneRMkg ? fmt(round25(state.oneRMkg * p/100), "kg") : "—";
+    html += "<tr><td><b>"+p+"%</b></td><td>"+wTxt+"</td><td>"+repsForPct(p/100)+"</td><td class='hideS' style='text-align:left'>"+row[1]+"</td></tr>";
+  });
+  tb.innerHTML = html;
+}
+
+/* ---------- Share card ---------- */
+function renderShare(){
+  $("scEx").textContent = EXNAMES[state.ex];
+  if(state.oneRMkg){
+    var conv = state.unit==="lb" ? LB : 1;
+    $("scV").textContent = (Math.round(state.oneRMkg*conv*10)/10).toLocaleString("es-ES");
+    document.querySelector(".sharecard .sc-v small").textContent = state.unit;
+    $("scSerie").textContent = state.serieTxt;
+    $("scRel").textContent = state.rel ? ("×" + state.rel.toFixed(2).replace(".",",")) : "—";
+    $("scLevel").textContent = state.bw ? ("Nivel " + LEVELNAMES[state.levelIdx]) : "Calculado";
+  }
+}
+function drawCard(){
+  var c = $("cardCanvas"), ctx = c.getContext("2d");
+  var conv = state.unit==="lb" ? LB : 1;
+  ctx.fillStyle = "#0b0b0d"; ctx.fillRect(0,0,1080,1350);
+  ctx.fillStyle = "#d3122e"; ctx.fillRect(0,1290,1080,60);
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#ff5c72"; ctx.font = "700 40px 'Barlow Condensed', sans-serif";
+  ctx.fillText("D A R K   M U S C L E", 540, 150);
+  ctx.fillStyle = "#ffffff"; ctx.font = "600 64px 'Barlow Condensed', sans-serif";
+  ctx.fillText((EXNAMES[state.ex]||"1RM").toUpperCase(), 540, 300);
+  ctx.font = "700 300px 'Barlow Condensed', sans-serif";
+  ctx.fillText(state.oneRMkg ? String(Math.round(state.oneRMkg*conv)) : "—", 540, 620);
+  ctx.fillStyle = "#a7a7b0"; ctx.font = "600 54px 'Barlow Condensed', sans-serif";
+  ctx.fillText((state.unit||"kg").toUpperCase() + " · 1RM ESTIMADO", 540, 710);
+  ctx.fillStyle = "#ffffff"; ctx.font = "500 46px 'Barlow', sans-serif";
+  ctx.fillText("Serie: " + (state.serieTxt||"—"), 540, 850);
+  if(state.rel) ctx.fillText("Fuerza relativa: ×" + state.rel.toFixed(2).replace(".",","), 540, 930);
+  if(state.bw){
+    ctx.fillStyle = "#d3122e";
+    var label = ("NIVEL " + LEVELNAMES[state.levelIdx]).toUpperCase();
+    ctx.font = "700 52px 'Barlow Condensed', sans-serif";
+    var tw = ctx.measureText(label).width + 90;
+    ctx.beginPath();
+    if(ctx.roundRect) ctx.roundRect(540 - tw/2, 1010, tw, 96, 48); else ctx.rect(540 - tw/2, 1010, tw, 96);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff"; ctx.fillText(label, 540, 1078);
+  }
+  ctx.fillStyle = "#8a8a93"; ctx.font = "500 36px 'Barlow', sans-serif";
+  ctx.fillText("Sin egolifting. Técnica primero.", 540, 1230);
+}
+
+/* ---------- Herramientas ---------- */
+function need1RM(id){
+  var v = parseFloat($(id).value);
+  return v>0 ? v : null;
+}
+$("invBtn").addEventListener("click", function(){
+  var orm = need1RM("inv1rm"), r = parseInt($("invReps").value,10), out = $("invOut");
+  if(!orm || !(r>=1)){ out.innerHTML = "Escribe un 1RM y unas repeticiones válidas."; out.classList.add("show"); return; }
+  var w = orm * (37 - r)/36;
+  out.innerHTML = "<div class='big'>" + fmt(round25(w),"kg") + "</div>Para " + r + " repes con 1RM de " + fmt(orm,"kg") + " (peso exacto sin redondear: " + fmt(w,"kg") + "). Si sale a RIR 0, es tu tope: para entrenar, quédate 2,5–5 kg por debajo.";
+  out.classList.add("show");
+});
+
+var RPE_TABLE = {1:[100,95.5,92,89],2:[95.5,92,89,86],3:[92,89,86,84],4:[89,86,84,81],5:[86,84,81,79],6:[84,81,79,76],7:[81,79,76,74],8:[79,76,74,71],9:[76,74,71,68],10:[74,71,68,65]};
+$("rpeBtn").addEventListener("click", function(){
+  var orm = need1RM("rpe1rm"), r = parseInt($("rpeReps").value,10), rpe = parseInt($("rpeVal").value,10), out = $("rpeOut");
+  if(!orm || !(r>=1 && r<=10)){ out.innerHTML = "Escribe un 1RM válido y entre 1 y 10 repeticiones."; out.classList.add("show"); return; }
+  var col = {10:0, 9:1, 8:2, 7:3}[rpe];
+  var pct = RPE_TABLE[r][col];
+  var w = orm * pct/100;
+  out.innerHTML = "<div class='big'>" + fmt(round25(w),"kg") + "</div>" + r + " repes a RPE " + rpe + " (RIR " + (10-rpe) + ") = " + pct + "% de tu 1RM de " + fmt(orm,"kg") + ". Ajusta ±2,5 kg según el día: el RPE manda sobre el papel.";
+  out.classList.add("show");
+});
+
+$("wuBtn").addEventListener("click", function(){
+  var top = parseFloat($("wuPeso").value), tr = parseInt($("wuReps").value,10), out = $("wuOut");
+  if(!(top>20) || !(tr>=1)){ out.innerHTML = "Escribe tu serie principal (más de 20 kg) y sus repeticiones."; out.classList.add("show"); return; }
+  var steps = [[20,8,"Barra sola: técnica y recorrido"],[0.40,5,"Suave, sin fatigar"],[0.55,4,"La barra ya pesa: braceo"],[0.70,3,"Velocidad y técnica"],[0.82,2,"Pesado pero limpio"],[0.92,1,"Última aproximación: como la serie real"]];
+  var html = "<table><thead><tr><th>Serie</th><th>Peso</th><th>Repes</th><th>Nota</th></tr></thead><tbody>";
+  steps.forEach(function(s, i){
+    var w = i===0 ? 20 : round25(top*s[0]);
+    if(w >= top) return;
+    html += "<tr><td>"+(i+1)+"</td><td><b>"+fmt(w,"kg")+"</b></td><td>"+s[1]+"</td><td style='text-align:left'>"+s[2]+"</td></tr>";
+  });
+  html += "<tr class='hl'><td>TOP</td><td><b>"+fmt(top,"kg")+"</b></td><td>"+tr+"</td><td style='text-align:left'>Tu serie: descansado y con técnica</td></tr></tbody></table>";
+  html += "<p class='hint'>Descansa 1–2 min entre aproximaciones y 3–5 min antes de la serie top. Si una aproximación sale fea, la top no se intenta: se baja el peso.</p>";
+  out.innerHTML = html; out.classList.add("show");
+});
+
+$("plBtn").addEventListener("click", function(){
+  var total = parseFloat($("plPeso").value), bar = parseFloat($("plBar").value), out = $("plOut");
+  if(!(total>bar)){ out.innerHTML = "El peso total debe ser mayor que la barra (" + bar + " kg)."; out.classList.add("show"); return; }
+  var perSide = (total - bar)/2, plates = [25,20,15,10,5,2.5,1.25,0.5], used = [], rest = perSide;
+  plates.forEach(function(p){ while(rest >= p - 0.001){ used.push(p); rest = Math.round((rest-p)*100)/100; } });
+  var loaded = bar + (perSide - rest)*2;
+  var cls = {25:"p25",20:"p20",15:"p15",10:"p10",5:"p5",2.5:"p25s",1.25:"p125",0.5:"p05"};
+  var viz = "<div class='barbell'><div class='bar'></div>";
+  used.slice().reverse().forEach(function(p){ viz += "<div class='plate "+cls[p]+"'>"+String(p).replace(".",",")+"</div>"; });
+  viz += "<div class='collar'></div></div>";
+  var list = used.length ? used.map(function(p){ return String(p).replace(".",",") + " kg"; }).join(" · ") : "sin discos";
+  var html = viz + "<div><b>Por cada lado:</b> " + list + "</div>";
+  if(rest > 0.001) html += "<p class='hint'>Con los discos estándar no se clava: lo más cercano es <b>" + fmt(loaded,"kg") + "</b> (faltan " + fmt(rest*2,"kg") + "). Elige siempre el peso de abajo si dudas.</p>";
+  else html += "<p class='hint'>Total exacto: <b>" + fmt(loaded,"kg") + "</b>. No olvides los cierres: un disco que se mueve cambia la serie.</p>";
+  out.innerHTML = html; out.classList.add("show");
+});
+
+$("pgBtn").addEventListener("click", function(){
+  var orm = need1RM("pg1rm"), out = $("pgOut");
+  if(!orm){ out.innerHTML = "Escribe un 1RM válido."; out.classList.add("show"); return; }
+  var weeks = [["Semana 1", 0.70, "5 × 5", "Construye: técnica perfecta, RIR 3"],["Semana 2", 0.80, "5 × 4", "Sube la carga, RIR 2"],["Semana 3", 0.87, "4 × 3", "La semana fuerte, RIR 1–2"],["Semana 4 · descarga", 0.60, "3 × 5", "Ligero: aquí se consolida la fuerza"]];
+  var html = "<table><thead><tr><th>Semana</th><th>Peso</th><th>Series × repes</th><th>Nota</th></tr></thead><tbody>";
+  weeks.forEach(function(wk){
+    html += "<tr><td style='text-align:left'><b>"+wk[0]+"</b></td><td>"+fmt(round25(orm*wk[1]),"kg")+"</td><td>"+wk[2]+"</td><td style='text-align:left'>"+wk[3]+"</td></tr>";
+  });
+  html += "</tbody></table><p class='hint'>Al terminar el bloque, repite tu serie de test (4–6 repes) y recalcula. Si el 1RM sube 2,5–5 kg por bloque, en un año es una barbaridad de progreso.</p>";
+  out.innerHTML = html; out.classList.add("show");
+});
+
+$("wkBtn").addEventListener("click", function(){
+  var sq = parseFloat($("wkSq").value), bp = parseFloat($("wkBp").value), dl = parseFloat($("wkDl").value);
+  var bwv = parseFloat($("wkBw").value), sex = $("wkSex").value, out = $("wkOut");
+  if(!(sq>0 && bp>0 && dl>0 && bwv>30)){ out.innerHTML = "Completa los tres básicos y tu peso corporal."; out.classList.add("show"); return; }
+  var total = sq+bp+dl;
+  var c = sex==="m" ? [-216.0475144,16.2606339,-0.002388645,-0.00113732,7.01863e-6,-1.291e-8]
+                    : [594.31747775582,-27.23842536447,0.82112226871,-0.00930733913,4.731582e-5,-9.054e-8];
+  var den = c[0] + c[1]*bwv + c[2]*Math.pow(bwv,2) + c[3]*Math.pow(bwv,3) + c[4]*Math.pow(bwv,4) + c[5]*Math.pow(bwv,5);
+  var wilks = total * 500/den;
+  var lvl = wilks<250 ? "Base en construcción" : wilks<300 ? "Intermedio" : wilks<350 ? "Avanzado" : wilks<400 ? "Muy avanzado" : wilks<450 ? "Élite nacional" : "Élite internacional";
+  out.innerHTML = "<div class='big'>" + Math.round(wilks) + " pts Wilks</div>Total: <b>" + fmt(total,"kg") + "</b> (" + (total/bwv).toFixed(2).replace(".",",") + "× tu peso). Nivel orientativo: <b>" + lvl + "</b>. El Wilks compara levantadores de distinto peso: persigue subirlo sin subir de peso corporal a lo loco.";
+  out.classList.add("show");
+});
+
+$("cvVal").addEventListener("input", function(){
+  var v = parseFloat($("cvVal").value), dir = $("cvDir").value, out = $("cvOut");
+  if(!(v>0)){ out.textContent = ""; return; }
+  out.textContent = dir==="k2l" ? fmt(v,"kg") + " = " + fmt(v*LB,"lb") : fmt(v,"lb") + " = " + fmt(v/LB,"kg");
+});
+$("cvDir").addEventListener("change", function(){ $("cvVal").dispatchEvent(new Event("input")); });
+
+/* ---------- Niveles ---------- */
+function renderStandards(){
+  var ex = $("stEx").value, bwv = parseFloat($("stBw").value), tb = $("stRows"), html = "";
+  STANDARDS[ex].forEach(function(s){
+    var kg = bwv>0 ? fmt(s[1]*bwv, "kg") : "—";
+    html += "<tr><td style='text-align:left'><b>"+s[0]+"</b></td><td>"+kg+"</td><td>×"+String(s[1]).replace(".",",")+"</td><td class='hideS' style='text-align:left'>"+s[2]+"</td></tr>";
+  });
+  tb.innerHTML = html;
+}
+$("stEx").addEventListener("change", renderStandards);
+$("stBw").addEventListener("input", renderStandards);
+
+/* ---------- Eventos principales ---------- */
+$("calcBtn").addEventListener("click", calculate);
+["ex","unit","rir"].forEach(function(id){ $(id).addEventListener("change", function(){ if(state.oneRMkg) calculate(); }); });
+$("dlCard").addEventListener("click", function(){
+  if(!state.oneRMkg){ $("copyMsg").textContent = "Calcula primero tu 1RM y luego descarga la tarjeta."; return; }
+  drawCard();
+  var a = document.createElement("a");
+  a.download = "dark-muscle-1rm.png";
+  a.href = $("cardCanvas").toDataURL("image/png");
+  a.click();
+});
+$("copyBtn").addEventListener("click", function(){
+  var msg = $("copyMsg");
+  if(!state.oneRMkg){ msg.textContent = "Calcula primero tu 1RM y luego copia el resumen."; return; }
+  var txt = "Mi 1RM en " + EXNAMES[state.ex] + ": " + Math.round(state.oneRMkg) + " kg (serie " + state.serieTxt + ")" +
+    (state.rel ? ", " + "×" + state.rel.toFixed(2).replace(".",",") + " mi peso" : "") +
+    (state.bw ? ", nivel " + LEVELNAMES[state.levelIdx] : "") +
+    ". Calculado con DARK 1RM, sin egolifting. ¿Cuál es el tuyo? Te reto.";
+  function done(){ msg.textContent = "Resumen copiado. Pégalo donde quieras y reta a quien te atrevas."; }
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, function(){ msg.textContent = txt; });
+  } else { msg.textContent = txt; }
+});
+
+/* ---------- Quiz ---------- */
+$("quizBtn").addEventListener("click", function(){
+  var qs = document.querySelectorAll(".q"), score = 0, answered = 0;
+  qs.forEach(function(q){
+    var sel = q.querySelector("input[type=radio]:checked");
+    q.querySelectorAll("label").forEach(function(l){ l.classList.remove("right","wrong"); });
+    if(sel){
+      answered++;
+      var lab = sel.closest("label");
+      if(sel.value === "1"){ score++; lab.classList.add("right"); }
+      else {
+        lab.classList.add("wrong");
+        q.querySelectorAll("input").forEach(function(inp){ if(inp.value==="1") inp.closest("label").classList.add("right"); });
+      }
+    }
+  });
+  var el = $("quizScore");
+  el.classList.add("show");
+  if(answered < qs.length){ el.textContent = "Te faltan " + (qs.length - answered) + " preguntas por responder."; return; }
+  el.textContent = score === 5 ? "5/5 — Levantas con cabeza. Así se dura años en esto."
+    : score >= 3 ? score + "/5 — Buena base. Repasa lo fallado en la sección de aprende."
+    : score + "/5 — Antes de cargar más peso, vuelve arriba y lee la parte de egolifting. En serio.";
+});
+
+renderPct();
+renderStandards();
+})();
+</script>
+</body>
+</html>
