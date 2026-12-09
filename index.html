@@ -16,6 +16,7 @@
     --ok:#0e7a3d; --warn:#9a6200; --warn-bg:#fdf3e0; --ok-bg:#e6f4ec;
     --shadow:0 10px 30px rgba(10,10,20,.08);
     --radius:16px;
+    --sidebar-w:280px;
   }
   @media (prefers-color-scheme: dark){
     :root{
@@ -54,16 +55,72 @@
   .hstat b{display:block; font-family:"Barlow Condensed",sans-serif; font-size:1.5rem; color:#fff}
   .hstat small{color:#a7a7b0; font-size:.8rem; text-transform:uppercase; letter-spacing:.08em}
 
-  /* ---------- Nav ---------- */
-  nav.chips{
-    position:sticky; top:0; z-index:20; background:var(--bg);
-    display:flex; flex-wrap:wrap; gap:8px; padding:14px 0 10px;
+  /* ---------- Sidebar ---------- */
+  .menu-toggle{
+    position:fixed; top:calc(12px + env(safe-area-inset-top,0px)); left:12px; z-index:80;
+    display:inline-flex; align-items:center; gap:9px;
+    background:var(--red); color:#fff; border:0; border-radius:999px; cursor:pointer;
+    font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.14em; text-transform:uppercase;
+    font-size:1rem; padding:10px 18px 10px 14px; min-height:44px; box-shadow:0 8px 24px rgba(0,0,0,.28);
   }
-  nav.chips a{
-    text-decoration:none; color:var(--ink); background:var(--surface); border:1px solid var(--line);
-    border-radius:999px; padding:9px 15px; font-weight:600; font-size:.92rem; min-height:36px; display:inline-flex; align-items:center;
+  .menu-toggle .bars{display:flex; flex-direction:column; gap:4px}
+  .menu-toggle .bars i{display:block; width:18px; height:2px; background:#fff; border-radius:2px}
+  .menu-toggle:focus-visible{outline:2px solid #fff; outline-offset:2px}
+  .sidebar-overlay{
+    position:fixed; inset:0; background:rgba(0,0,0,.58); z-index:60;
+    opacity:0; pointer-events:none; transition:opacity .25s ease;
   }
-  nav.chips a.hot{background:var(--red); border-color:var(--red); color:#fff}
+  .sidebar-overlay.show{opacity:1; pointer-events:auto}
+  .sidebar{
+    position:fixed; top:0; left:0; bottom:0; width:var(--sidebar-w); max-width:86vw; z-index:70;
+    background:#0b0b0d; color:#f4f4f6; display:flex; flex-direction:column;
+    border-right:1px solid #2b2b31; transform:translateX(-102%); transition:transform .28s ease;
+    overflow-y:auto; overscroll-behavior:contain;
+    padding:22px 18px calc(22px + max(env(safe-area-inset-bottom,0px), var(--bottom-padding,0px)));
+  }
+  .sidebar.open{transform:translateX(0)}
+  .sidebar-brand{padding:2px 6px 18px; border-bottom:1px solid #2b2b31}
+  .sidebar-brand .sb-kicker{display:flex; align-items:center; gap:10px; font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.28em; font-size:.78rem; color:#ff5c72; text-transform:uppercase}
+  .sidebar-brand .sb-kicker::before{content:""; width:30px; height:4px; background:var(--red-bright); flex:0 0 auto}
+  .sidebar-brand .sb-title{font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:2.15rem; line-height:.95; text-transform:uppercase; margin-top:10px; color:#fff}
+  .sidebar-brand .sb-title span{color:var(--red-bright)}
+  .sidebar-brand p{margin:9px 0 0; color:#a7a7b0; font-size:.88rem; line-height:1.45}
+  .sidebar-close{
+    align-self:flex-end; background:#1e1e22; color:#fff; border:1px solid #2b2b31; border-radius:999px;
+    width:38px; height:38px; min-height:38px; display:inline-flex; align-items:center; justify-content:center;
+    cursor:pointer; font-size:1.15rem; line-height:1; margin-bottom:8px;
+  }
+  .sidebar nav{margin-top:18px; display:flex; flex-direction:column; gap:6px}
+  .sidebar nav .sb-label{font-size:.72rem; font-weight:700; letter-spacing:.16em; text-transform:uppercase; color:#8a8a93; padding:2px 10px 6px}
+  .sidebar nav a{
+    display:flex; align-items:center; gap:12px; text-decoration:none; color:#d6d6dc;
+    padding:11px 12px; border-radius:11px; font-weight:600; font-size:.98rem; min-height:46px;
+    border:1px solid transparent;
+  }
+  .sidebar nav a .n{font-family:"Barlow Condensed",sans-serif; font-weight:700; color:#ff5c72; font-size:.95rem; min-width:26px}
+  .sidebar nav a:hover{background:#17171b; color:#fff}
+  .sidebar nav a.active{background:var(--red); color:#fff; border-color:var(--red)}
+  .sidebar nav a.active .n{color:#fff}
+  .sidebar nav a.hot{border-color:#3a151c; background:#1a0e12}
+  .sidebar nav a.hot.active{background:var(--red); border-color:var(--red)}
+  .sidebar-foot{margin-top:auto; padding-top:20px}
+  .sidebar-foot .sb-note{background:#17171b; border:1px solid #2b2b31; border-radius:12px; padding:13px 14px; color:#cfcfd6; font-size:.86rem; line-height:1.45}
+  .sidebar-foot .sb-note strong{color:#fff}
+  .sidebar-foot .sb-note span{color:#ff5c72; font-weight:700}
+  @media(min-width:1024px){
+    body{padding-left:var(--sidebar-w)}
+    .menu-toggle{display:none}
+    .sidebar{transform:translateX(0); box-shadow:none}
+    .sidebar-close{display:none}
+    .sidebar-overlay{display:none}
+    section{scroll-margin-top:24px}
+  }
+  @media(max-width:1023.98px){
+    .hero{padding-top:72px}
+    .sidebar:not(.open){display:none}
+    .sidebar.open{animation:sidebarIn .26s ease}
+  }
+  @keyframes sidebarIn{from{transform:translateX(-102%)} to{transform:translateX(0)}}
 
   section{margin-top:44px; scroll-margin-top:76px}
   .sec-head{display:flex; align-items:baseline; gap:12px; flex-wrap:wrap; margin-bottom:6px}
@@ -191,6 +248,33 @@
 </style>
 </head>
 <body>
+<button class="menu-toggle" id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú">
+  <span class="bars" aria-hidden="true"><i></i><i></i><i></i></span> Menú
+</button>
+<div class="sidebar-overlay" id="sidebarOverlay" aria-hidden="true"></div>
+
+<aside class="sidebar" id="sidebar" aria-label="Menú principal">
+  <button class="sidebar-close" id="sidebarClose" type="button" aria-label="Cerrar menú">✕</button>
+  <div class="sidebar-brand">
+    <div class="sb-kicker">Dark Muscle</div>
+    <div class="sb-title">Calculadora <span>1RM</span></div>
+    <p>Tu repetición máxima, tus pesos y tu nivel — sin egolifting.</p>
+  </div>
+  <nav aria-label="Secciones">
+    <div class="sb-label">Menú</div>
+    <a class="hot active" href="#calculadora"><span class="n">01</span> Calculadora</a>
+    <a href="#porcentajes"><span class="n">02</span> Tabla de %</a>
+    <a href="#herramientas"><span class="n">03</span> Herramientas</a>
+    <a href="#niveles"><span class="n">04</span> Niveles de fuerza</a>
+    <a href="#ejemplos"><span class="n">05</span> Ejemplos</a>
+    <a href="#aprende"><span class="n">06</span> Aprende y no te lesiones</a>
+    <a href="#quiz"><span class="n">07</span> Test rápido</a>
+  </nav>
+  <div class="sidebar-foot">
+    <div class="sb-note"><span>Regla DARK:</span> la técnica manda y el peso obedece. <strong>Sin egolifting.</strong></div>
+  </div>
+</aside>
+
 <div class="wrap">
 
   <!-- HERO -->
@@ -207,16 +291,6 @@
       </div>
     </div>
   </header>
-
-  <nav class="chips" aria-label="Secciones">
-    <a class="hot" href="#calculadora">Calculadora</a>
-    <a href="#porcentajes">Tabla de %</a>
-    <a href="#herramientas">Herramientas</a>
-    <a href="#niveles">Niveles de fuerza</a>
-    <a href="#ejemplos">Ejemplos</a>
-    <a href="#aprende">Aprende y no te lesiones</a>
-    <a href="#quiz">Test rápido</a>
-  </nav>
 
   <!-- CALCULADORA -->
   <section id="calculadora">
@@ -974,6 +1048,62 @@ $("quizBtn").addEventListener("click", function(){
 
 renderPct();
 renderStandards();
+})();
+</script>
+<script>
+(function(){
+  var sidebar = document.getElementById("sidebar");
+  var toggle = document.getElementById("menuToggle");
+  var closeBtn = document.getElementById("sidebarClose");
+  var overlay = document.getElementById("sidebarOverlay");
+  if(!sidebar || !toggle) return;
+  function isDesktop(){ return window.matchMedia("(min-width: 1024px)").matches; }
+  function openMenu(){
+    if(isDesktop()) return;
+    sidebar.classList.add("open");
+    if(overlay) overlay.classList.add("show");
+    toggle.setAttribute("aria-expanded","true");
+    toggle.setAttribute("aria-label","Cerrar menú");
+    document.body.style.overflow = "hidden";
+  }
+  function closeMenu(){
+    sidebar.classList.remove("open");
+    if(overlay) overlay.classList.remove("show");
+    toggle.setAttribute("aria-expanded","false");
+    toggle.setAttribute("aria-label","Abrir menú");
+    document.body.style.overflow = "";
+  }
+  toggle.addEventListener("click", function(){
+    if(sidebar.classList.contains("open")) closeMenu(); else openMenu();
+  });
+  if(closeBtn) closeBtn.addEventListener("click", closeMenu);
+  if(overlay) overlay.addEventListener("click", closeMenu);
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape") closeMenu(); });
+  window.addEventListener("resize", function(){ if(isDesktop()) closeMenu(); });
+
+  var links = sidebar.querySelectorAll("nav a[href^='#']");
+  links.forEach(function(a){
+    a.addEventListener("click", function(){ closeMenu(); });
+  });
+
+  /* Active section highlighting */
+  var sections = [];
+  links.forEach(function(a){
+    var id = a.getAttribute("href").slice(1);
+    var el = document.getElementById(id);
+    if(el) sections.push({link:a, el:el});
+  });
+  function setActive(id){
+    links.forEach(function(a){ a.classList.toggle("active", a.getAttribute("href") === "#" + id); });
+  }
+  if("IntersectionObserver" in window && sections.length){
+    var obs = new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        if(en.isIntersecting) setActive(en.target.id);
+      });
+    }, {rootMargin:"-35% 0px -55% 0px", threshold:0});
+    sections.forEach(function(s){ obs.observe(s.el); });
+  }
 })();
 </script>
 </body>
