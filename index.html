@@ -1,9 +1,21 @@
 <!doctype html>
+<!--
+  DARK 1RM Calculadora — DARK MUSCLE
+  © 2026 Alexey Martínez — DARK MUSCLE. Todos los derechos reservados.
+  Obra original de Alexey Martínez. Prohibida su copia, reproducción,
+  distribución o uso comercial, total o parcial, sin autorización
+  previa y por escrito del autor. Ninguna persona o marca puede
+  atribuirse la autoría de esta herramienta, su diseño o su contenido.
+-->
 <html lang="es">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
+<meta name="author" content="Alexey Martínez — DARK MUSCLE" />
+<meta name="copyright" content="© 2026 Alexey Martínez — DARK MUSCLE. Todos los derechos reservados." />
+<meta name="creator" content="Alexey Martínez" />
+<meta name="description" content="DARK 1RM Calculadora — herramienta original de Alexey Martínez (DARK MUSCLE) para estimar tu 1RM, tus niveles de fuerza y tus pesos de trabajo sin egolifting." />
 <link rel="icon" href="data:," />
 <title>DARK 1RM Calculadora</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -107,6 +119,8 @@
   .sidebar-foot .sb-note{background:#17171b; border:1px solid #2b2b31; border-radius:12px; padding:13px 14px; color:#cfcfd6; font-size:.86rem; line-height:1.45}
   .sidebar-foot .sb-note strong{color:#fff}
   .sidebar-foot .sb-note span{color:#ff5c72; font-weight:700}
+  .sidebar-foot .sb-copy{margin-top:12px; padding:0 4px; color:#8a8a93; font-size:.74rem; line-height:1.5; letter-spacing:.02em}
+  .sidebar-foot .sb-copy strong{color:#cfcfd6; display:block; font-size:.76rem}
   @media(min-width:1024px){
     body{padding-left:var(--sidebar-w)}
     .menu-toggle{display:none}
@@ -238,6 +252,11 @@
 
   footer{margin-top:56px; border-top:2px solid var(--line); padding-top:20px; color:var(--muted); font-size:.88rem}
   footer .fb{font-family:"Barlow Condensed",sans-serif; font-weight:700; letter-spacing:.24em; color:var(--ink); text-transform:uppercase}
+  footer .legal{margin-top:18px; background:#0b0b0d; color:#cfcfd6; border-radius:12px; padding:16px 18px; border-bottom:4px solid var(--red-bright)}
+  footer .legal .copy{color:#fff; font-family:"Barlow Condensed",sans-serif; font-weight:700; font-size:1.05rem; letter-spacing:.06em; text-transform:uppercase; margin:0}
+  footer .legal p{margin:6px 0 0; font-size:.84rem; line-height:1.55; color:#a7a7b0}
+  footer .legal p strong{color:#fff}
+  .sharecard .sc-copy{margin-top:14px; color:#8a8a93; font-size:.72rem; letter-spacing:.04em}
   .sr{position:absolute; left:-9999px}
   @media (max-width:600px){
     table{font-size:.86rem}
@@ -246,6 +265,7 @@
   }
   @media (prefers-reduced-motion: reduce){ *{transition:none !important; scroll-behavior:auto !important} }
 </style>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"DARK 1RM Calculadora","applicationCategory":"HealthApplication","author":{"@type":"Person","name":"Alexey Martínez"},"creator":{"@type":"Person","name":"Alexey Martínez"},"copyrightHolder":{"@type":"Person","name":"Alexey Martínez"},"copyrightYear":2026,"publisher":{"@type":"Brand","name":"DARK MUSCLE"}}</script>
 </head>
 <body>
 <button class="menu-toggle" id="menuToggle" type="button" aria-controls="sidebar" aria-expanded="false" aria-label="Abrir menú">
@@ -272,6 +292,7 @@
   </nav>
   <div class="sidebar-foot">
     <div class="sb-note"><span>Regla DARK:</span> la técnica manda y el peso obedece. <strong>Sin egolifting.</strong></div>
+    <p class="sb-copy"><strong>© 2026 Alexey Martínez</strong>DARK MUSCLE · Todos los derechos reservados. Obra original — no copiar ni atribuirse.</p>
   </div>
 </aside>
 
@@ -282,6 +303,7 @@
     <div class="hero-inner">
       <div class="brandline">Dark Muscle</div>
       <h1>Calculadora <span>1RM</span></h1>
+      <p style="margin:8px 0 0;color:#8a8a93;font-size:.82rem;letter-spacing:.08em;text-transform:uppercase;font-weight:600">Por Alexey Martínez · © 2026 · Todos los derechos reservados</p>
       <p class="lead">Descubre tu repetición máxima real <strong>sin tener que probarla</strong>. Siete fórmulas, tu nivel de fuerza, los pesos exactos para cada porcentaje, calentamiento, discos y progresión — y la lección más importante: <strong>levantar pesado no es lo mismo que levantar bien</strong>.</p>
       <div class="hero-stats">
         <div class="hstat"><b>7</b><small>Fórmulas de 1RM</small></div>
@@ -385,6 +407,7 @@
           <span>Relativa: <b id="scRel">—</b></span>
         </div>
         <div><span class="sc-level" id="scLevel">Sin calcular</span></div>
+        <div class="sc-copy">© 2026 Alexey Martínez — DARK MUSCLE</div>
       </div>
       <div class="card">
         <h3 style="font-size:1.35rem; margin-bottom:6px">Comparte tu marca</h3>
@@ -711,6 +734,10 @@
   <footer>
     <p class="fb">Dark Muscle · Nacido para el hierro</p>
     <p>Calculadora educativa. Todos los valores son estimaciones orientativas a partir de fórmulas publicadas (Brzycki, Epley, Lander, Lombardi, Mayhew, O'Conner y Wathan) y estándares de fuerza de referencia; ningún resultado sustituye la valoración de un profesional cualificado. Si tienes dolor o una lesión, consulta a un profesional sanitario antes de entrenar pesado. Entrena fuerte, pero entrena con cabeza: la técnica manda y el peso obedece.</p>
+    <div class="legal" role="contentinfo" aria-label="Aviso de autoría y derechos">
+      <p class="copy">© 2026 Alexey Martínez — Dark Muscle</p>
+      <p><strong>Todos los derechos reservados.</strong> Esta calculadora, su diseño, sus textos y su tarjeta para compartir son una obra original de <strong>Alexey Martínez (DARK MUSCLE)</strong>. Queda prohibida su copia, reproducción, distribución, modificación o uso comercial, total o parcial, y su atribución por parte de terceros, sin autorización previa y por escrito del autor.</p>
+    </div>
   </footer>
 </div>
 
@@ -894,7 +921,9 @@ function drawCard(){
     ctx.fillStyle = "#ffffff"; ctx.fillText(label, 540, 1078);
   }
   ctx.fillStyle = "#8a8a93"; ctx.font = "500 36px 'Barlow', sans-serif";
-  ctx.fillText("Sin egolifting. Técnica primero.", 540, 1230);
+  ctx.fillText("Sin egolifting. Técnica primero.", 540, 1205);
+  ctx.fillStyle = "#ffffff"; ctx.font = "700 30px 'Barlow Condensed', sans-serif";
+  ctx.fillText("© 2026 ALEXEY MARTÍNEZ — DARK MUSCLE · TODOS LOS DERECHOS RESERVADOS", 540, 1332);
 }
 
 /* ---------- Herramientas ---------- */
@@ -1015,7 +1044,7 @@ $("copyBtn").addEventListener("click", function(){
   var txt = "Mi 1RM en " + EXNAMES[state.ex] + ": " + Math.round(state.oneRMkg) + " kg (serie " + state.serieTxt + ")" +
     (state.rel ? ", " + "×" + state.rel.toFixed(2).replace(".",",") + " mi peso" : "") +
     (state.bw ? ", nivel " + LEVELNAMES[state.levelIdx] : "") +
-    ". Calculado con DARK 1RM, sin egolifting. ¿Cuál es el tuyo? Te reto.";
+    ". Calculado con DARK 1RM de Alexey Martínez — DARK MUSCLE © 2026, sin egolifting. ¿Cuál es el tuyo? Te reto.";
   function done(){ msg.textContent = "Resumen copiado. Pégalo donde quieras y reta a quien te atrevas."; }
   if(navigator.clipboard && navigator.clipboard.writeText){
     navigator.clipboard.writeText(txt).then(done, function(){ msg.textContent = txt; });
